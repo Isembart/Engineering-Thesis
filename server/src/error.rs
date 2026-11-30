@@ -3,7 +3,7 @@ use axum::{
     response::{IntoResponse, Response},
     Json,
 };
-use sea_orm::DbErr;
+use sea_orm::{DbErr, SqlErr};
 use serde_json::json;
 
 #[derive(Debug)]
@@ -17,23 +17,18 @@ pub enum AppError {
 
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
-        let (status, error_message) = match &self {
-            AppError::NotFound(msg) => {
-                eprintln!("AppError: NotFound - {}", msg);
-                (StatusCode::NOT_FOUND, msg.clone())
-            }
-            AppError::BadRequest(msg) => {
-                eprintln!("AppError: BadRequest - {}", msg);
-                (StatusCode::BAD_REQUEST, msg.clone())
-            }
-            AppError::Unauthorized(msg) => (StatusCode::UNAUTHORIZED, msg.clone()),
+        let (status, error_message) = match self {
+            AppError::NotFound(msg) => (StatusCode::NOT_FOUND, msg),
+            AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
+            AppError::Unauthorized(msg) => (StatusCode::UNAUTHORIZED, msg),
+            AppError::Duplicate(msg) => (StatusCode::CONFLICT, msg),
+            // The only server fault: printed in full, hidden from the client
             AppError::Internal(msg) => {
-                eprintln!("AppError Internal: {}", msg);
-                (StatusCode::INTERNAL_SERVER_ERROR, msg.clone())
-            }
-            AppError::Duplicate(msg) => {
-                eprintln!("AppError Duplicate: {}", msg);
-                (StatusCode::CONFLICT, msg.clone())
+                eprintln!("Internal error: {msg}");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Internal server error".into(),
+                )
             }
         };
 
@@ -47,11 +42,12 @@ impl IntoResponse for AppError {
 
 impl From<DbErr> for AppError {
     fn from(err: DbErr) -> Self {
+        if let Some(SqlErr::UniqueConstraintViolation(msg)) = err.sql_err() {
+            return AppError::Duplicate(msg);
+        }
         match err {
             DbErr::RecordNotFound(msg) => AppError::NotFound(format!("Record not found: {}", msg)),
-            DbErr::Query(msg) => AppError::Duplicate(format!("Query error: {}", msg)),
-            DbErr::Custom(msg) => AppError::Internal(format!("Custom error: {}", msg)),
-            _ => AppError::Internal("Database error".to_string()),
+            err => AppError::Internal(err.to_string()),
         }
     }
 }

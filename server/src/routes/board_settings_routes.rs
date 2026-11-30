@@ -163,7 +163,7 @@ pub async fn update_board_settings(
         Err(DbErr::RecordNotFound(_)) => Ok(Json(
             board_settings_operations::insert_board_settings(new_settings, &pool).await?,
         )),
-        Err(e) => Err(AppError::Internal(e.to_string())),
+        Err(e) => Err(e.into()),
     }
 }
 
