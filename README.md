@@ -16,12 +16,12 @@ Lubisz czekać w kolejce do sklepu? Ja też nie.
 
 Mikrokontroler skanuje sieć przez określony czas:
 - Skan WiFi:
-  Płytka przeskakuje pomiędzy kanałami WiFi i nasłuchuje wszystkich pakietów sieciowych wykorzystując tryb monitorowania karty sieciowej. Pakiet spełniający określone parametry jest przetwarzany tak aby wyznaczyć adres MAC nadawcy.
+  Płytka przeskakuje pomiędzy kanałami WiFi i w trybie monitorowania karty sieciowej odbiera ramki zarządzające. Z ramek probe request, które telefony same wysyłają szukając znanych sieci, odczytywany jest adres MAC nadawcy.
 - Skan Bluetooth: 
   Mikrokontroler wykonuje skanowanie urządzeń i zlicza ich ilość na podstawie adresu MAC. 
   Ze względu na specyfikację płytki wykorzystuję technologię BLE zamiast klasycznego Bluetooth.
 
-Wszystkie adresy MAC są hashowane za pomocą algorytmu FNV-1a, aby zapewnić anonimowość ludzi i uczynić system legalnym - nie przechowuję żadnych danych osobistych.
+Z płytki wychodzi wyłącznie liczba wykrytych urządzeń, adresy MAC nie są nigdzie zapisywane. Szczegóły w sekcji [Prywatność](#prywatność).
 
 Dane można wyświetlić w aplikacji mobilnej.
 
@@ -69,3 +69,14 @@ flutter run
 ```
 
 Adres serwera ustawiany jest wewnątrz aplikacji.
+
+# Prywatność
+
+System nie zapisuje adresów MAC ani innych identyfikatorów urządzeń i nigdzie ich nie wysyła.
+
+- Nasłuch jest pasywny: płytka nie łączy się z telefonami i niczego do nich nie wysyła. Skan BLE również jest pasywny, bez zapytań do urządzeń.
+- Ramki z danymi użytkowników odrzuca filtr układu radiowego, więc treść komunikacji nie trafia do programu. Z odebranej ramki odczytywany jest tylko adres nadawcy i siła sygnału.
+- Adres MAC jest od razu zamieniany na skrót FNV-1a, a oryginalny adres nadpisywany zerami. Skróty służą tylko do tego, żeby nie policzyć tego samego urządzenia dwa razy. Leżą wyłącznie w pamięci RAM przez jeden cykl pomiaru (domyślnie około minuty) i są kasowane po wysłaniu wyniku. Nic nie trafia do pamięci trwałej.
+- Na serwer trafia tylko identyfikator płytki i liczba urządzeń, serwer dopisuje czas otrzymania. Baza nie zawiera żadnych danych o osobach.
+
+FNV-1a nie jest funkcją kryptograficzną: znając skrót, da się odtworzyć adres, sprawdzając po kolei możliwe adresy MAC. Sam skrót nie zapewnia więc anonimowości. Chroni ją to, że skróty nie opuszczają pamięci RAM płytki i istnieją tylko do końca cyklu.
