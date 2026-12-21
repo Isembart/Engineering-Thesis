@@ -53,7 +53,13 @@ async fn main() {
     let app = routes::router().with_state(pool.clone()).layer(cors);
 
     let addr = std::env::var("SERVER_ADDRESS").unwrap_or_else(|_| "0.0.0.0:3000".into());
-    let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
+    let listener = match tokio::net::TcpListener::bind(&addr).await {
+        Ok(l) => l,
+        Err(e) => {
+            eprintln!("Cannot bind SERVER_ADDRESS={addr}: {e}");
+            std::process::exit(1);
+        }
+    };
     println!("Server running at http://{}", &addr);
     auth::print_admin_token();
     axum::serve(listener, app).await.unwrap();
