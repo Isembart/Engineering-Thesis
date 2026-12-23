@@ -5,16 +5,16 @@ class BoardSettings
 {
 public:
     // --- Tunables: compiled defaults, overridden by values persisted from the server ---
-    unsigned int ScansPerSend = 1;
+    unsigned int ScansPerSend = 3;
     // Time in milliseconds
-    unsigned int WifiScanTimeMS = 40 * 1000;
+    unsigned int WifiScanTimeMS = 120 * 1000;
     // Time in milliseconds
-    unsigned int BluetoothScanTimeMS = 12 * 1000;
+    unsigned int BluetoothScanTimeMS = 15 * 1000;
     // Time in milliseconds
-    unsigned int WifiChannelScanTimeMS = 200;
-    unsigned int MinimalEncounterCount = 2;
-    signed int minRSSI = -75;
-    signed int minRSSIBLE = -85;
+    unsigned int WifiChannelScanTimeMS = 500;
+    unsigned int MinimalEncounterCount = 1;
+    signed int minRSSI = -70;
+    signed int minRSSIBLE = -80;
 
     // --- Provisioning config: lives only in NVS, written only by provision() over USB serial.
     // Never compiled into the firmware and never changed by the server or an OTA update. ---

@@ -22,13 +22,13 @@ class BoardSettings {
   /// Same defaults as the board firmware (`board/lib/board_settings/src/board_settings.h`).
   factory BoardSettings.defaults() {
     return const BoardSettings(
-      scansPerSend: 1,
-      wifiScanTimeMs: 40 * 1000, // WIFI_SCAN_TIME_MS
-      bluetoothScanTimeMs: 12 * 1000, // BLUETOOTH_SCAN_TIME_MS
-      wifiChannelScanTimeMs: 200, // CHANNEL_SCAN_TIME_MS
-      minimalEncounterCount: 2,
-      minRssi: -75,
-      minRssiBle: -85,
+      scansPerSend: 3,
+      wifiScanTimeMs: 120 * 1000, // WIFI_SCAN_TIME_MS
+      bluetoothScanTimeMs: 15 * 1000, // BLUETOOTH_SCAN_TIME_MS
+      wifiChannelScanTimeMs: 500, // CHANNEL_SCAN_TIME_MS
+      minimalEncounterCount: 1,
+      minRssi: -70,
+      minRssiBle: -80,
     );
   }
 
