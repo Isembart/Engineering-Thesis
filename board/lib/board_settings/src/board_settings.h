@@ -7,7 +7,7 @@ public:
     // --- Tunables: compiled defaults, overridden by values persisted from the server ---
     unsigned int ScansPerSend = 3;
     // Time in milliseconds
-    unsigned int WifiScanTimeMS = 120 * 1000;
+    unsigned int WifiScanTimeMS = 85 * 1000;
     // Time in milliseconds
     unsigned int BluetoothScanTimeMS = 15 * 1000;
     // Time in milliseconds
